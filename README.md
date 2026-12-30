@@ -196,7 +196,7 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
        - *Zalety:* wysoka sprawność (85–95%), małe straty ciepła nawet przy 1–3 A z 12 V / 24 V.
        - *Wady:* większa powierzchnia (cewka, dioda/tranzystory, kompensacja), trudniejszy layout PCB (pętle prądowe EMI!), wyższe tętnienia na wyjściu.
 4. **Konsultacja z zespołem (Pre-design Review):**
-   - Rozmowa z działem Software (jakie piny ADC/CAN/timery wolą, jak programują), Mechaniką (wymiary, otwory montażowe, kierunek wyjścia złączy) i kolegami od Elektroniki (czy nie dublujemy funkcji, czy nie ma lepszego/prostszego rozwiązania).
+   - Rozmowa: jakie piny ADC/CAN/timery preferowane, jak programujemy, wymiary, otwory montażowe, kierunek wyjścia złączy, czy nie dublujemy funkcji, czy nie ma lepszego/prostszego rozwiązania.
 5. **Zbieranie dokumentacji (Datasheety i schematy referencyjne):**
    - Pobieramy oficjalne noty katalogowe producentów (ST, TI, Analog Devices) i zaznaczamy kluczowe sekcje: *Absolute Maximum Ratings*, *Recommended Operating Conditions*, *Pin Configuration*, *Typical Application Circuit*, *Thermal Information*, *Layout Guidelines*.
    - **Przykłady „wyłapane” z naszych 3 datasheetów na żywo (pokazujemy na rzutniku!):**
@@ -221,7 +221,7 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
      - Temperatura złącza $T_J = T_A + \Delta T$:
        - W warsztacie ($T_A = 25\text{ }^\circ\text{C}$): $T_J \approx 89,5\text{ }^\circ\text{C}$ (OK, poniżej limitu $125\text{ }^\circ\text{C}$).
        - W zamkniętej skrzynce w bolidzie w upał ($T_A = 60\text{ }^\circ\text{C}$): $T_J \approx 124,5\text{ }^\circ\text{C}$ (**na granicy!** — stąd krytyczna rola dużej wylewki miedzi GND i przelotek termicznych pod padem termicznym DRV, które realnie obniżają $R_{\theta JA}$ poniżej wartości JEDEC!).
-     - **Kontrprzykład (moment „aha!” dla początkujących):** *„Ale w datasheecie na 1. stronie napisali 1 A!”* — sprawdźmy: przy $I_{OUT} = 500\text{ mA}$ i $12\text{ V} \to 3,3\text{ V}$ mamy $P_D = 4,35\text{ W} \implies \Delta T > 330\text{ }^\circ\text{C}$ → natychmiastowe zadziałanie zabezpieczenia termicznego (*Thermal Shutdown* przy $180\text{ }^\circ\text{C}$). **Wniosek:** przy prądach > 100–150 mA z 12 V na 3,3 V **musimy** użyć przetwornicy Step-Down (Buck)!
+     - **Kontrprzykład:** *„Ale w datasheecie na 1. stronie napisali 1 A!”* — sprawdźmy: przy $I_{OUT} = 500\text{ mA}$ i $12\text{ V} \to 3,3\text{ V}$ mamy $P_D = 4,35\text{ W} \implies \Delta T > 330\text{ }^\circ\text{C}$ → natychmiastowe zadziałanie zabezpieczenia termicznego (*Thermal Shutdown* przy $180\text{ }^\circ\text{C}$). **Wniosek:** przy prądach > 100–150 mA z 12 V na 3,3 V **musimy** użyć przetwornicy Step-Down (Buck)!
    - **Kalkulacja 2 — Dobór rezystora dla diody LED (na 3,3 V):**
      - Dioda zielona SMD 0402 ($V_F \approx 2,0\text{ V}$, docelowy prąd $I_F \approx 2\text{ mA}$ — nowoczesne LED SMD przy 2 mA świecą już bardzo jasno, a nie obciążają LDO i pinu MCU!):
        $$R_{LED} = \frac{V_{CC} - V_F}{I_F} = \frac{3,3\text{ V} - 2,0\text{ V}}{0,002\text{ A}} = 650\text{ }\Omega \implies \text{dobieramy standardowe } 680\text{ }\Omega\text{ (lub } 1\text{ k}\Omega\text{)}$$
@@ -278,7 +278,7 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
      - Zwracamy uwagę na **typ elektryczny pinów** (*Wejście*, *Wyjście*, *Wejście zasilania*, *Pasywny*) — to od nich zależy działanie późniejszego ERC!
 4. **Ustawienia strony arkusza (*Ustawienia strony* / *Page Settings*):**
    - W Edytorze schematów klikamy ikonę *Ustawienia strony* (`Plik → Ustawienia strony...`).
-   - Ustawiamy: rozmiar papieru **A4** (poziomo), **Data wydania**, **Rewizja** (`v1.0`), **Tytuł** (`FS CAN Sensor Node`), **Firma/Zespół** (nazwa zespołu Formula Student), **Komentarz 1** (Autor: Imię i Nazwisko).
+   - Ustawiamy: rozmiar papieru **A4** (poziomo), **Data wydania**, **Rewizja** (`v1.0`), **Tytuł** (`FS CAN Sensor Node`), **Firma/Zespół** (WUT Racing), **Komentarz 1** (Autor: Imię i Nazwisko).
    - Zaznaczamy opcję kopiowania tych ustawień na podarkusze (w KiCadzie można używać zmiennych tekstowych w ramce lub wpisać je spójnie na każdym arkuszu).
 5. **Podział schematu na arkusze hierarchiczne (Arkusz główny `Root`):**
    - Tłumaczymy zalety podziału hierarchicznego: porządek, czytelność na Design Review i Engineering Design, możliwość ponownego użycia gotowych bloków (np. arkusza `CAN.kicad_sch` na kolejnej płytce bolidu!), możliwość podziału pracy między osoby w zespole.
