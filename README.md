@@ -46,7 +46,7 @@ Po ukończeniu warsztatu początkujący członek zespołu Formula Student potraf
 ### 1.3. Przygotowanie przed szkoleniem (Paczka startowa dla uczestników)
 Przed warsztatem prowadzący rozsyła (lub udostępnia na SVN) paczkę `Szkolenie_KiCad_Start.zip` zawierającą:
 1. Instrukcję instalacji **KiCad 10.0** (z ustawieniem języka polskiego i standardowych bibliotek KiCad) oraz **myszki komputerowej** (praca na touchpadzie drastycznie spowalnia warsztat!).
-2. **Noty katalogowe (PDF):**
+2. **Noty katalogowe ([PDF](https://github.com/gruszczrob/Szkolenie-z-plytek-PCB/tree/main/Datasheety)):**
    - `DS_stm32g431c6.pdf` (STM32G431x6/x8/xB — w tym wariant `STM32G431KBU3`)
    - `tlv767.pdf` (stabilizator liniowy LDO `TLV76733DRVR`)
    - `MAX33040E-MAX33041E.pdf` (transceiver CAN `MAX33040EAKA+T`)
