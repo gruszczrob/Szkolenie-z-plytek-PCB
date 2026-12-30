@@ -55,7 +55,8 @@ Przed warsztatem prowadzący rozsyła (lub udostępnia na SVN) paczkę `Szkoleni
    - pliki footprintów (`.kicad_mod`),
    - modele 3D (`.step` / `.stp`).
    *(Warto jeden symbol zostawić celowo z drobnym defektem albo pokazać import jednego układu „na żywo”, aby uczestnicy nauczyli się zarówno importu, jak i krytycznej weryfikacji gotowca z datasheetem).*
-4. **Zestaw reguł projektowych JLCPCB (4 warstwy)** lub ściągawkę z wartościami do wpisania ręcznie w *Ustawieniach płytki*.
+4. **Dostęp do SVN i zespołowa biblioteka `KiCAD Repo`:** uczestnicy pobierają (`SVN Checkout`) z repozytorium SVN folder **`KiCAD Repo`**, znajdujący się w katalogu nadrzędnym (ponad folderem `WUT 8`), do stałej lokalizacji na dysku (np. `C:\WUT_Racing\KiCAD Repo`), skąd zostanie podpięta globalnie w KiCadzie (zawiera m.in. złącze Molex `CONN04_2157601044_MOL`).
+5. **Zestaw reguł projektowych JLCPCB (4 warstwy)** lub ściągawkę z wartościami do wpisania ręcznie w *Ustawieniach płytki*.
 
 ---
 
@@ -67,7 +68,7 @@ Projektujemy realistyczny, funkcjonalny moduł elektroniczny klasy Formula Stude
 
 ```mermaid
 flowchart LR
-    PWR_IN["Złącze J1: +12V LV / GND / CANH / CANL"] --> PROT["Zabezpieczenia 12V\n(PTC + Schottky + TVS)"]
+    PWR_IN["Złącze J1: Molex 1x4\n(CONN04_2157601044_MOL)\n+12V LV / GND / CANH / CANL"] --> PROT["Zabezpieczenia 12V\n(PTC + Schottky + TVS)"]
     PROT --> LDO["TLV76733DRVR\nLDO 12V -> 3.3V\n(WSON-6 + EP)"]
     LDO -->|"+3V3"| MCU["STM32G431KBU3\nCortex-M4 170 MHz\n(UFQFPN32 + EP)"]
     LDO -->|"+3V3"| CAN_IC["MAX33040EAKA+T\nCAN Transceiver\n(SOT23-8)"]
@@ -110,8 +111,8 @@ flowchart LR
 | **31** | `PB8-BOOT0` | `BOOT0` | Rezystor pull-down **10 kΩ** do GND (+ opcjonalny solder bridge do `+3V3`) |
 | **Pozostałe** | `PA2–PA7`, `PA9–10`, `PA15`, `PB0`, `PB4–7` | `NC` | Oznaczone flagą *Brak połączenia* (`Q`) |
 
-### 2.4. Złącza (Goldpiny 2,54 mm THT — zgodnie z założeniem)
-- **`J1` (Zasilanie + CAN — Goldpin 1×4):** `1: +12V_IN`, `2: GND`, `3: CAN_H+`, `4: CAN_L-`
+### 2.4. Złącza (Molex Micro-Fit+ dla zasilania/CAN + Goldpiny dla SWD i ADC)
+- **`J1` (Zasilanie + CAN — Molex Micro-Fit+ 1×4 kątowe THT, `CONN04_2157601044_MOL` z zespołowej biblioteki `KiCAD Repo`):** `1: +12V_IN`, `2: GND`, `3: CAN_H+`, `4: CAN_L-`
 - **`J2` (SWD Debug — Goldpin 1×5):** `1: +3V3`, `2: SWDIO`, `3: GND`, `4: SWCLK`, `5: NRST` *(opcjonalnie 1×6 z `SWO`)*
 - **`J3` (Wejścia analogowe — Goldpin 1×4):** `1: SENS_IN1`, `2: GND`, `3: SENS_IN2`, `4: GND` *(zwrócić uwagę, dlaczego dajemy masę obok sygnałów analogowych — ścieżka powrotna i ekranowanie!)*
 
@@ -126,7 +127,7 @@ flowchart LR
 | **Dzień 1** | **Moduł 1** | 25 min | Wprowadzenie: po co własne PCB zamiast Arduino? (koszt, rozmiar, automotive, FS) |
 | **Dzień 1** | **Moduł 2** | 50 min | Proces przed KiCadem + czytanie datasheetów + **kalkulacje inżynierskie** (LDO vs Buck, moc strat, dzielnik ADC, LED) |
 | **Dzień 1** | *Przerwa* | 15 min | — |
-| **Dzień 1** | **Moduł 3** | 35 min | Konfiguracja KiCad 10, biblioteki symboli z Mousera, podział na arkusze hierarchiczne |
+| **Dzień 1** | **Moduł 3** | 40 min | Konfiguracja KiCad 10, globalna biblioteka zespołu (`KiCAD Repo` z SVN) + lokalna z Mousera, arkusze hierarchiczne |
 | **Dzień 1** | **Moduł 4** | 105 min | Rysowanie schematu (4 arkusze + zabezpieczenia + wariant ADC A/B + TestPointy/MH/Bridges) + **ERC** |
 | **Dzień 1** | *Przerwa* | 15 min | — |
 | **Dzień 1** | **Moduł 5** | 45 min | Biblioteki footprintów, decyzja SMD 0402 vs większe, przypisywanie footprintów i **modeli 3D** |
@@ -249,14 +250,26 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
 ---
 
 ### Moduł 3: Start w KiCad 10 — projekt, biblioteki i architektura hierarchiczna
-- **Czas:** 35 min (warsztat krok po kroku)
-- **Cel:** Utworzenie uporządkowanego projektu KiCad 10, prawidłowe podpięcie lokalnej biblioteki projektu (przyjaznej dla SVN!) oraz rozplanowanie arkuszy hierarchicznych.
+- **Czas:** 40 min (warsztat krok po kroku)
+- **Cel:** Utworzenie uporządkowanego projektu KiCad 10, podpięcie **globalnej biblioteki zespołowej (`KiCAD Repo` z SVN)** dla całego KiCada, skonfigurowanie lokalnej biblioteki projektu (przyjaznej dla SVN) oraz rozplanowanie arkuszy hierarchicznych.
 
 #### Instrukcja krok po kroku w KiCad 10.0:
 1. **Utworzenie projektu:**
    - `Plik → Nowy projekt...` (*File → New Project...*) → tworzymy folder `FS_CAN_Sensor_Node`.
    - Omawiamy strukturę plików KiCad: `.kicad_pro` (ustawienia projektu), `.kicad_sch` (schematy), `.kicad_pcb` (płytka), `sym-lib-table` i `fp-lib-table` (lokalne tabele bibliotek projektu!).
-2. **Organizacja lokalnej biblioteki projektu (kluczowe pod SVN!):**
+2. **Pobranie i globalne podpięcie zespołowej biblioteki `KiCAD Repo` (dla całego KiCada):**
+   - **Pobranie z SVN:** każdy uczestnik wchodzi na repozytorium SVN do katalogu nadrzędnego **ponad folderem `WUT 8`**, odnajduje folder **`KiCAD Repo`** i pobiera go (`SVN Checkout`) w stałe, niezmienne miejsce na dysku (np. `C:\WUT_Racing\KiCAD Repo` — **ważne:** nie przenosimy go później, bo KiCad zapamiętuje tę ścieżkę!).
+   - **Dlaczego dodajemy ją GLOBALNIE (do całego KiCada), a nie tylko do tego jednego projektu?** Bo ze sprawdzonych elementów zespołowych (np. złączy Molex takich jak `CONN04_2157601044_MOL`) będziemy korzystać w **każdym kolejnym projekcie PCB** dla bolidu — konfigurujemy ją raz i jest dostępna we wszystkich projektach (wystarczy regularnie robić `SVN Update` na folderze `KiCAD Repo`).
+   - **Dodanie symboli globalnie:**
+     - W oknie głównym KiCad (lub Edytorze schematów): `Ustawienia → Zarządzaj bibliotekami symboli...` (*Preferences → Manage Symbol Libraries...*).
+     - Wybieramy zakładkę **Biblioteki globalne** (*Global Libraries*).
+     - Klikamy ikonę folderu (*Dodaj istniejącą bibliotekę do tabeli*), wskazujemy pliki `.kicad_sym` wewnątrz pobranego folderu `KiCAD Repo` i zatwierdzamy **OK**.
+   - **Dodanie footprintów globalnie:**
+     - `Ustawienia → Zarządzaj bibliotekami footprintów...` (*Preferences → Manage Footprint Libraries...*).
+     - Zakładka **Biblioteki globalne** (*Global Libraries*) → ikona folderu → wskazujemy foldery `.pretty` z `KiCAD Repo` → **OK**.
+   - *(Opcjonalnie — jeśli footprinty w `KiCAD Repo` korzystają ze zmiennej ścieżki modeli 3D):* `Ustawienia → Konfiguruj ścieżki...` (*Preferences → Configure Paths...*) → dodajemy zmienną wskazującą folder modeli 3D wewnątrz `KiCAD Repo`.
+   - **Weryfikacja:** wciskamy `A` na schemacie i wyszukujemy **`CONN04_2157601044_MOL`** — symbol złącza Molex 1×4 z biblioteki zespołowej powinien pojawić się od razu na liście!
+3. **Organizacja lokalnej biblioteki projektu (kluczowe pod SVN!):**
    - Wewnątrz folderu projektu tworzymy podfoldery:
      - `libs/` (na własny plik symboli `FS_Training.kicad_sym`),
      - `libs/FS_Training.pretty/` (na footprinty `.kicad_mod`),
@@ -264,10 +277,10 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
      - `docs/` (na 3 noty katalogowe PDF — dokumentacja zawsze razem z projektem!).
    - **Konfiguracja biblioteki symboli:**
      - Otwieramy *Edytor symboli* (*Symbol Editor*) lub z poziomu schematu: `Ustawienia → Zarządzaj bibliotekami symboli...` (*Preferences → Manage Symbol Libraries...*).
-     - Wybieramy zakładkę **Biblioteki specyficzne dla projektu** (*Project Specific Libraries*) — **NIE globalne!**
+     - Wybieramy zakładkę **Biblioteki specyficzne dla projektu** (*Project Specific Libraries*) — w przeciwieństwie do wspólnej biblioteki zespołowej `KiCAD Repo`, nowe/jednorazowe elementy z Mousera trzymamy lokalnie przy projekcie!
      - Dodajemy naszą bibliotekę z użyciem zmiennej ścieżki względnej: `${KIPRJMOD}/libs/FS_Training.kicad_sym`.
      - **Dlaczego `${KIPRJMOD}`?** Bo po pobraniu projektu z **SVN** na komputer innego członka zespołu (inna nazwa użytkownika Windows, inny dysk) biblioteki będą działać od razu bez błędów „brak symbolu”!
-3. **Import symboli pobranych z Mousera i kontrola z datasheetem:**
+4. **Import symboli pobranych z Mousera i kontrola z datasheetem:**
    - Pokazujemy proces dodania symboli z paczki startowej (pobranej z Mousera) do naszej biblioteki `FS_Training.kicad_sym`:
      - W Edytorze symboli: `Plik → Importuj → Symbol...` (*File → Import → Symbol...*) lub skopiowanie symbolu do biblioteki projektu.
      - Importujemy kolejno: `STM32G431KBU3`, `TLV76733DRVR`, `MAX33040EAKA+T`.
@@ -276,11 +289,11 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
      - Sprawdzamy dla `MAX33040EAKA+T`: czy Pin 1 = `TXD`, Pin 2 = `GND`, Pin 3 = `VDD`, Pin 4 = `RXD`, Pin 5 = `SHDN`, Pin 6 = `CANL`, Pin 7 = `CANH`, Pin 8 = `STBY`?
      - Sprawdzamy dla `STM32G431KBU3`: czy są wszystkie 32 piny + Pin 33 (`EP/VSS`), czy numery pinów zgadzają się z Figure 5 (str. 44 datasheeta)?
      - Zwracamy uwagę na **typ elektryczny pinów** (*Wejście*, *Wyjście*, *Wejście zasilania*, *Pasywny*) — to od nich zależy działanie późniejszego ERC!
-4. **Ustawienia strony arkusza (*Ustawienia strony* / *Page Settings*):**
+5. **Ustawienia strony arkusza (*Ustawienia strony* / *Page Settings*):**
    - W Edytorze schematów klikamy ikonę *Ustawienia strony* (`Plik → Ustawienia strony...`).
    - Ustawiamy: rozmiar papieru **A4** (poziomo), **Data wydania**, **Rewizja** (`v1.0`), **Tytuł** (`FS CAN Sensor Node`), **Firma/Zespół** (WUT Racing), **Komentarz 1** (Autor: Imię i Nazwisko).
    - Zaznaczamy opcję kopiowania tych ustawień na podarkusze (w KiCadzie można używać zmiennych tekstowych w ramce lub wpisać je spójnie na każdym arkuszu).
-5. **Podział schematu na arkusze hierarchiczne (Arkusz główny `Root`):**
+6. **Podział schematu na arkusze hierarchiczne (Arkusz główny `Root`):**
    - Tłumaczymy zalety podziału hierarchicznego: porządek, czytelność na Design Review i Engineering Design, możliwość ponownego użycia gotowych bloków (np. arkusza `CAN.kicad_sch` na kolejnej płytce bolidu!), możliwość podziału pracy między osoby w zespole.
    - Na arkuszu głównym (`FS_CAN_Sensor_Node.kicad_sch`) dodajemy narzędziem **Dodaj arkusz hierarchiczny** (`S`) cztery bloki:
      1. `Power` → plik `Power.kicad_sch` (Zasilanie 12 V, zabezpieczenia, LDO 3,3 V, otwory montażowe)
@@ -314,7 +327,7 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
 ---
 
 #### Podarkusz 1: `Power.kicad_sch` (Zasilanie, zabezpieczenia automotive, LDO, otwory montażowe)
-1. **Złącze główne `J1` (Goldpin 1×4):**
+1. **Złącze główne `J1` (`CONN04_2157601044_MOL` — Molex Micro-Fit+ 1×4 z globalnej biblioteki `KiCAD Repo`):**
    - Piny: `1: +12V_RAW`, `2: GND`, `3: CAN_H+`, `4: CAN_L-`.
    - Wyprowadzamy `CAN_H+` i `CAN_L-` etykietami hierarchicznymi (`H`) na zewnątrz arkusza (do połączenia z blokiem `CAN`).
 2. **Tor zabezpieczeń wejścia 12 V (Automotive / FS):**
@@ -331,7 +344,7 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
    - **Mostek lutowniczy (*Solder Bridge* `JP1`, domyślnie zwarty — `SolderJumper_2_Bridged`):** między `+3V3_LDO` a główną szyną `+3V3` — rewelacyjny patent inżynierski! Przy pierwszym uruchomieniu nowej płytki można rozlutować mostek (lub zmierzyć przez niego prąd), sprawdzić samo LDO, czy daje równe 3,3 V, zanim podamy napięcie na STM32!
    - **Dioda LED zasilania (`D4`, np. czerwona + rezystor `R1 = 1 kΩ`):** od `+3V3` do `GND` — natychmiastowa informacja wizualna, że stabilizator działa.
 4. **Flagi `PWR_FLAG`:**
-   - Dodajemy `PWR_FLAG` na linii `+12V_RAW` (za złączem J1) i na `GND` — tłumaczymy, dlaczego ERC zgłasza błąd „Pin zasilania nie jest sterowany”, gdy zasilanie wchodzi przez pasywne złącze goldpin!
+   - Dodajemy `PWR_FLAG` na linii `+12V_RAW` (za złączem J1) i na `GND` — tłumaczymy, dlaczego ERC zgłasza błąd „Pin zasilania nie jest sterowany”, gdy zasilanie wchodzi przez pasywne złącze (Molex / goldpin)!
 5. **TestPointy zasilania:**
    - Dodajemy punkty pomiarowe (`TP1: +12V`, `TP2: +3V3`, `TP3: GND` — symbol `TestPoint`).
 6. **Otwory montażowe z połączeniem (`MountingHole_Pad`):**
@@ -434,6 +447,7 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
 1. **Konfiguracja lokalnej biblioteki footprintów:**
    - `Ustawienia → Zarządzaj bibliotekami footprintów...` (*Preferences → Manage Footprint Libraries...*).
    - Zakładka **Specyficzne dla projektu** → dodajemy folder `${KIPRJMOD}/libs/FS_Training.pretty` pod nazwą `FS_Training`.
+   - *(Przypomnienie: footprinty z zespołowej biblioteki `KiCAD Repo` zostały już dodane globalnie w Module 3, więc są dostępne z automatu).*
 2. **Import footprintów z Mousera i weryfikacja z datasheetem:**
    - Kopiujemy pliki `.kicad_mod` (dla `STM32G431KBU3`, `TLV76733DRVR`, `MAX33040EAKA+T`) do `libs/FS_Training.pretty` (lub importujemy w *Edytorze footprintów*).
    - Otwieramy każdy z 3 footprintów w **Edytorze footprintów** i mierzymy kluczowe wymiary (`Ctrl+Shift+M` — linijka!) porównując z rysunkami *Recommended Footprint / Land Pattern* w datasheetach:
@@ -464,7 +478,8 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
      - `BAT54S`: `Package_TO_SOT_SMD:SOT-23`
      - `SS14` / `SMAJ15A`: `Diode_SMD:D_SMA`
      - Bezpiecznik PTC: `Fuse:Fuse_1206_3216Metric`
-     - Złącza: `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` (i `1x05`)
+     - Złącze główne `J1` (Zasilanie + CAN): footprint z globalnej biblioteki zespołowej `KiCAD Repo` dla **`CONN04_2157601044_MOL`** (Molex Micro-Fit+ 1×4 kątowe THT, raster 3,00 mm — sprawdzamy, czy symbol ma go już domyślnie przypisanego wraz z modelem 3D!)
+     - Złącza `J2` (SWD) i `J3` (ADC): `Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical` oraz `PinHeader_1x04_P2.54mm_Vertical`
      - TestPointy: `TestPoint:TestPoint_Pad_D1.0mm`
      - Otwory montażowe: `MountingHole:MountingHole_3.2mm_M3_Pad_Via`
      - Mostki lutownicze: `Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm`
@@ -538,7 +553,7 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
 #### Instrukcja krok po kroku (kolejność układania):
 1. **Krok 1 — Elementy mechaniczne i interfejsy (pozycja narzucona):**
    - **4 otwory montażowe `H1–H4` (M3):** w 4 narożnikach płytki, np. 4 mm od obu krawędzi (pilnujemy prześwitu pod łeb śruby / podkładkę nylonową — nie stawiamy tam żadnych elementów 0402, bo przy dokręcaniu śrubokręt je urwie!).
-   - **Złącze główne `J1` (Zasilanie + CAN):** na lewej krawędzi płytki (łatwy dostęp wiązki).
+   - **Złącze główne `J1` (`CONN04_2157601044_MOL` — Molex Micro-Fit+ 1×4 kątowe):** przy lewej krawędzi płytki, skierowane **wylotem na zewnątrz krawędzi `Edge.Cuts`** (pilnujemy mechanicznego położenia względem krawędzi i miejsca na zatrzask wtyczki — sprawdzamy w widoku 3D `Alt+3`!).
    - **Złącze analogowe `J3` (2× ADC):** na prawej (lub dolnej) krawędzi płytki — z dala od sekcji zasilania 12 V.
    - **Złącze SWD `J2`:** w wygodnym miejscu blisko STM32, z dostępem do wpięcia wtyczki.
    - **Przełącznik terminacji `SW2` (120 Ω), przycisk Reset `SW1` i diody LED (`D4`, `D5`):** przy krawędzi lub w łatwo widocznym/dostępnym miejscu.
@@ -735,7 +750,7 @@ Omawiamy przed kliknięciem pierwszej ścieżki (`X`):
 - [ ] Schemat czytelny, pogrupowany w ramki, z opisanymi wartościami obliczeń i uzupełnioną tabelką strony.
 
 ### B. Layout PCB i 3D
-- [ ] Poprawne wymiary płytki, zaokrąglone narożniki, poprawne pozycje i średnice otworów montażowych M3 + strefa wolna pod łby śrub.
+- [ ] Poprawne wymiary płytki, zaokrąglone narożniki, poprawne pozycje i średnice otworów montażowych M3 + strefa wolna pod łby śrub oraz sprawdzone położenie złącza kątowego `J1` (Molex) względem krawędzi płytki.
 - [ ] Ustawiony stos **4 warstw** (`F.Cu`, `In1.Cu = GND`, `In2.Cu = +3V3`, `B.Cu`) i reguły zgodne z JLCPCB.
 - [ ] Płaszczyzna masy `In1.Cu` ciągła i nierozcięta ścieżkami.
 - [ ] Kondensatory odsprzęgające stoją fizycznie jak najbliżej pinów układów scalonych.
@@ -784,7 +799,7 @@ Poniższy podział ułatwi późniejsze przygotowanie slajdów spójnych 1:1 ze 
 3. **Slajd 4–5:** Proces PRZED otwarciem KiCada (schemat blokowy procesu: Research → Reuse → Zasilanie → Konsultacja → Datasheety → SVN).
 4. **Slajd 6–7:** LDO vs Step-Down (Buck) + **Kalkulacja termiczna `TLV76733DRVR`** przy 12 V → 3,3 V (dlaczego „1 A” z datasheeta nie oznacza 1 A z 12 V!).
 5. **Slajd 8:** Nasza płytka szkoleniowa — schemat blokowy i przegląd 3 układów (`STM32G431KBU3`, `TLV76733DRVR`, `MAX33040EAKA+T`) wraz z ich „pułapkami z datasheetów”.
-6. **Slajd 9:** Struktura projektu KiCad 10 i biblioteki względne (`${KIPRJMOD}`) pod SVN.
+6. **Slajd 9:** Struktura projektu KiCad 10, globalna biblioteka zespołu (`KiCAD Repo` z SVN) i biblioteki lokalne (`${KIPRJMOD}`).
 7. **Slajd 10:** Arkusze hierarchiczne i typy etykiet (Lokalna vs Hierarchiczna vs Zasilanie).
 8. **Slajd 11:** Sekcja Zasilania i zabezpieczeń automotive (PTC, Schottky, TVS, ochrona wsteczna LDO, Solder Bridge).
 9. **Slajd 12:** Sekcja MCU (`STM32G431KBU3`: odsprzęganie `VDD`/`VDDA`, `NRST`, `BOOT0`, SWD, dlaczego brak HSE jest OK tylko na warsztacie).
