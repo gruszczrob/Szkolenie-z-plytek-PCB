@@ -126,16 +126,12 @@ flowchart LR
 | :---: | :--- | :---: | :--- |
 | **Dzień 1** | **Moduł 1** | 25 min | Wprowadzenie: po co własne PCB zamiast Arduino? (koszt, rozmiar, automotive, FS) |
 | **Dzień 1** | **Moduł 2** | 50 min | Proces przed KiCadem + czytanie datasheetów + **kalkulacje inżynierskie** (LDO vs Buck, moc strat, dzielnik ADC, LED) |
-| **Dzień 1** | *Przerwa* | 15 min | — |
 | **Dzień 1** | **Moduł 3** | 40 min | Konfiguracja KiCad 10, globalna biblioteka zespołu (`KiCAD Repo` z SVN) + lokalna z Mousera, arkusze hierarchiczne |
 | **Dzień 1** | **Moduł 4** | 105 min | Rysowanie schematu (4 arkusze + zabezpieczenia + wariant ADC A/B + TestPointy/MH/Bridges) + **ERC** |
-| **Dzień 1** | *Przerwa* | 15 min | — |
 | **Dzień 1** | **Moduł 5** | 45 min | Biblioteki footprintów, decyzja SMD 0402 vs większe, przypisywanie footprintów i **modeli 3D** |
 | **Dzień 2** | **Moduł 6** | 45 min | Import do PCB (`F8`), reguły JLCPCB, stos **4 warstw**, klasy sieci, kształt płytki i zaokrąglenie narożników |
 | **Dzień 2** | **Moduł 7** | 45 min | Floorplanning i rozmieszczanie elementów (Placement) — priorytety, kondensatory blisko pinów, kontrola 3D |
-| **Dzień 2** | *Przerwa* | 15 min | — |
 | **Dzień 2** | **Moduł 8** | 105 min | Wylewki miedzi (GND na 3 warstwach + `+3V3` na 3. warstwie), routing bez 90°/przekoszeń, **pary różnicowe CAN**, **via stitching** |
-| **Dzień 2** | *Przerwa* | 15 min | — |
 | **Dzień 2** | **Moduł 9** | 40 min | Sprawdzenie **DRC**, porządkowanie sitodruku (Silkscreen), ostateczna weryfikacja 3D |
 | **Dzień 2** | **Moduł 10** | 40 min | Eksport pod **JLCPCB** (Gerber/Drill/BOM/CPL) + podgląd GerbView, eksport **3D STEP**, porządek na **SVN** i **personalny Design Review** |
 
@@ -826,29 +822,3 @@ Omawiamy przed kliknięciem pierwszej ścieżki (`X`):
 | **`Alt+3`** | — | Otwórz Przeglądarkę 3D |
 | **`Ctrl+Shift+M`** | — | Narzędzie pomiarowe (linijka) |
 | **`Esc`** | Anuluj bieżące narzędzie | Anuluj bieżące narzędzie |
-
----
-
-## 8. Załącznik C: Szkielet do przyszłej prezentacji (mapa slajdów)
-
-Poniższy podział ułatwi późniejsze przygotowanie slajdów spójnych 1:1 ze scenariuszem:
-
-1. **Slajd 1:** Tytuł szkolenia + Cel warsztatu (zdjęcie/render 3D gotowej płytki `FS CAN Sensor Node`).
-2. **Slajd 2–3:** Dlaczego własne PCB zamiast Arduino? (tabela porównawcza: cena, rozmiar, masa, wibracje, EMI, możliwości STM32/CAN).
-3. **Slajd 4–5:** Proces PRZED otwarciem KiCada (schemat blokowy procesu: Research → Reuse → Zasilanie → Konsultacja → Datasheety → SVN).
-4. **Slajd 6–7:** LDO vs Step-Down (Buck) + **Kalkulacja termiczna `TLV76733DRVR`** przy 12 V → 3,3 V (dlaczego „1 A” z datasheeta nie oznacza 1 A z 12 V!).
-5. **Slajd 8:** Nasza płytka szkoleniowa — schemat blokowy i przegląd 3 układów (`STM32G431KBU3`, `TLV76733DRVR`, `MAX33040EAKA+T`) wraz z ich „pułapkami z datasheetów”.
-6. **Slajd 9:** Struktura projektu KiCad 10, globalna biblioteka zespołu (`KiCAD Repo` z SVN) i biblioteki lokalne (`${KIPRJMOD}`).
-7. **Slajd 10:** Arkusze hierarchiczne i typy etykiet (Lokalna vs Hierarchiczna vs Zasilanie).
-8. **Slajd 11:** Sekcja Zasilania i zabezpieczeń automotive (PTC, Schottky, TVS, ochrona wsteczna LDO, Solder Bridge).
-9. **Slajd 12:** Sekcja MCU (`STM32G431KBU3`: odsprzęganie `VDD`/`VDDA`, `NRST`, `BOOT0`, SWD, dlaczego brak HSE jest OK tylko na warsztacie).
-10. **Slajd 13:** Sekcja CAN (`MAX33040E`: pułapka `STBY`, terminacja 120 Ω na switchu, nazewnictwo par różnicowych `CAN_H+`/`CAN_L-`).
-11. **Slajd 14:** Sekcja Analogowa — porównanie Wariantu A (0–3,3 V) i Wariantu B (0–5 V: dzielnik + RC + BAT54S vs Zener 3,3 V).
-12. **Slajd 15:** ERC, dobór obudów (THT vs SMD, 0402 vs 0603 i DC bias derating) oraz przypisywanie modeli 3D.
-13. **Slajd 16:** Dlaczego 4 warstwy? (przekrój stackupu JLCPCB `JLC04161H-7628`, ścieżka powrotna prądu, reguły DRC i klasy sieci).
-14. **Slajd 17:** Zasady Floorplanningu i Placementu (podział na strefy, kondensatory blisko pinów, strefy wokół otworów M3).
-15. **Slajd 18:** Wylewki miedzi i parametry połączeń termicznych (0,25 mm / 0,30 mm) + Via Stitching.
-16. **Slajd 19:** Zasady dobrego routingu (45° zamiast 90°, brak przekoszeń, pary różnicowe CAN, przelotki termiczne — przykłady DOBRZE vs ŹLE).
-17. **Slajd 20:** DRC, czytelny Sitodruk (Silkscreen) i podgląd 3D.
-18. **Slajd 21:** Eksport pod JLCPCB (Gerber/Drill/BOM/CPL), GerbView i eksport STEP dla mechaników.
-19. **Slajd 22:** Praca z SVN (co wrzucać / co ignorować) + Checklista do personalnego Design Review.
