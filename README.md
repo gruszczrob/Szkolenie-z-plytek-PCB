@@ -289,10 +289,16 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
      - Sprawdzamy dla `MAX33040EAKA+T`: czy Pin 1 = `TXD`, Pin 2 = `GND`, Pin 3 = `VDD`, Pin 4 = `RXD`, Pin 5 = `SHDN`, Pin 6 = `CANL`, Pin 7 = `CANH`, Pin 8 = `STBY`?
      - Sprawdzamy dla `STM32G431KBU3`: czy są wszystkie 32 piny + Pin 33 (`EP/VSS`), czy numery pinów zgadzają się z Figure 5 (str. 44 datasheeta)?
      - Zwracamy uwagę na **typ elektryczny pinów** (*Wejście*, *Wyjście*, *Wejście zasilania*, *Pasywny*) — to od nich zależy działanie późniejszego ERC!
-5. **Ustawienia strony arkusza (*Ustawienia strony* / *Page Settings*):**
+5. **Ustawienia strony arkusza (*Ustawienia strony* / *Page Settings*) — wypełnianie tabelki rysunkowej:**
    - W Edytorze schematów klikamy ikonę *Ustawienia strony* (`Plik → Ustawienia strony...`).
-   - Ustawiamy: rozmiar papieru **A4** (poziomo), **Data wydania**, **Rewizja** (`v1.0`), **Tytuł** (`FS CAN Sensor Node`), **Firma/Zespół** (WUT Racing), **Komentarz 1** (Autor: Imię i Nazwisko).
-   - Zaznaczamy opcję kopiowania tych ustawień na podarkusze (w KiCadzie można używać zmiennych tekstowych w ramce lub wpisać je spójnie na każdym arkuszu).
+   - Wypełniamy spójnie wszystkie pola tabelki (pojawią się w prawym dolnym rogu schematu i na wydrukach PDF):
+     - **Rozmiar papieru:** `A4` (poziomo),
+     - **Data wydania (*Issue Date*):** klikamy `<<<` (bieżąca data),
+     - **Rewizja (*Revision*):** `v1.0`,
+     - **Tytuł (*Title*):** `FS CAN Sensor Node`,
+     - **Firma / Zespół (*Company*):** `WUT Racing`,
+     - **Komentarz 1 (*Comment 1*):** `Autor: Imię i Nazwisko` (np. `Autor: Jan Kowalski`).
+   - Zaznaczamy pole **Eksportuj do innych arkuszy** (*Export to other sheets*), aby te same dane (WUT Racing, autor, tytuł, rewizja) skopiowały się automatycznie na wszystkie 4 podarkusze! *(W KiCad 10 można też używać zmiennych tekstowych `${TITLE}`, `${REV}`, `${COMPANY}`).*
 6. **Podział schematu na arkusze hierarchiczne (Arkusz główny `Root`):**
    - Tłumaczymy zalety podziału hierarchicznego: porządek, czytelność na Design Review i Engineering Design, możliwość ponownego użycia gotowych bloków (np. arkusza `CAN.kicad_sch` na kolejnej płytce bolidu!), możliwość podziału pracy między osoby w zespole.
    - Na arkuszu głównym (`FS_CAN_Sensor_Node.kicad_sch`) dodajemy narzędziem **Dodaj arkusz hierarchiczny** (`S`) cztery bloki:
@@ -319,9 +325,17 @@ Jeśli szkolenie musi zmieścić się w jednym dniu:
 - **Czas:** 105 min (główna część warsztatowa Dnia 1)
 - **Cel:** Narysowanie kompletnego, elektrycznie poprawnego i wzorcowo opisanego schematu wszystkich 4 podarkuszy oraz przejście testu ERC z **0 błędami i 0 nieuzasadnionymi ostrzeżeniami**.
 
-#### Podstawowe narzędzia schematu, które wprowadzamy w trakcie pracy:
+#### Podstawowe narzędzia, klasy sieci na schemacie i dobre praktyki:
 - Dodawanie symboli (`A`), symboli zasilania (`P`), przewodów (`W`), etykiet lokalnych (`L`), etykiet hierarchicznych (`H`), flag `NC` (`Q`), obracanie (`R`), odbijanie (`X`/`Y`), przenoszenie (`M`) vs ciągnięcie z przewodami (`G`), duplikowanie (`Ctrl+D`).
-- **Kolory przewodów/sieci dla czytelności:** pokazujemy jak w KiCad 10 przypisać klasy sieci i kolory (lub zmienić kolor wybranych przewodów w *Właściwościach* `E`), np. `+12V` = czerwony, `+3V3` = pomarańczowy, `GND` = czarny/granatowy, `CAN_H+`/`CAN_L-` = zielony/fioletowy — schemat staje się błyskawicznie czytelny!
+- **Klasy sieci już na etapie schematu (KiCad 10 — kolory i automatyczne przenoszenie do PCB!):**
+  - Zamiast kolorować przewody ręcznie pojedynczo, otwieramy `Plik → Ustawienia schematu → Projekt → Klasy sieci` (*Schematic Setup → Project → Net Classes*) i definiujemy klasy `Default`, `Power` oraz `CAN_DIFF`.
+  - Każdej klasie przypisujemy **kolor i grubość przewodu na schemacie** (np. `+12V` czerwony, `+3V3` pomarańczowy, `GND` czarny/granatowy, `CAN_DIFF` fioletowy) — wszystkie przewody danej sieci kolorują się automatycznie!
+  - Sieci przypisujemy przez wzorce nazw (np. `*12V*`, `*3V3*`, `GND`, `CAN_*`) **LUB** bezpośrednio na przewodzie za pomocą narzędzia **Dodaj dyrektywę klasy sieci** (*Add Netclass Directive*).
+  - **Ogromna zaleta:** przy `F8` (*Uaktualnij PCB ze schematu*) te klasy sieci przenoszą się automatycznie do Edytora PCB!
+- **Złote dobre praktyki rysowania schematu:**
+  - **Konwencja nazewnictwa sieci:** bez polskich znaków i spacji (np. `CAN_TX`, `ADC_IN1`, `+3V3` zamiast `+3,3 V`), sygnały aktywne stanem niskim zapisujemy z negacją **`~{NRST}`** (KiCad automatycznie rysuje kreskę nad nazwą!), a pary różnicowe z sufiksami `+`/`-` lub `_P`/`_N` (`CAN_H+`, `CAN_L-`).
+  - **NIE obracamy znaczników zasilania (`+3V3`, `+12V`) ani masy (`GND`)!** Zasilanie kierujemy **ZAWSZE do góry**, a masę `GND` **ZAWSZE w dół** (nigdy bokiem ani „do góry nogami” — schemat czyta się intuicyjnie z góry na dół).
+  - **Zakaz skrzyżowań 4-drożnych „+”:** nigdy nie łączymy 4 przewodów w jednym punkcie (łatwo przeoczyć brak kropki węzłowej *junction*) — zawsze robimy dwa przesunięte połączenia typu **„T”**.
 - **Grupowanie wizualne:** otaczamy logiczne sekcje **prostokątami przerywanymi** (*Dodaj prostokąt*) i opisujemy nagłówkami tekstowymi (`T`) — np. „Zabezpieczenie wejścia 12V”, „SWD Debug Connector”, „Terminacja CAN 120 Ω”, „Odsprzęganie VDD”.
 
 ---
@@ -429,6 +443,7 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
 4. **Sprawdzenie Poprawności Elektrycznej (ERC):**
    - `Inspekcja → Sprawdzenie poprawności elektrycznej` (*Inspect → Electrical Rules Checker*) → klikamy **Uruchom ERC**.
    - **Cel warsztatu:** uczymy uczestników **czytać komunikaty ERC**, a nie je ignorować!
+     - Pokazujemy też w `Ustawienia schematu → Reguły elektryczne → Ważność naruszeń` (*Violation Severity*), jak kontrolować, które sprawdzenia mają status **Błąd (*Error*)**, a które **Ostrzeżenie (*Warning*)** (zasada: reguł elektrycznych jak brak sterowania zasilaniem czy konflikt wyjść nie wyłączamy!).
      - Pokazujemy celowo 2 typowe błędy (np. brak `PWR_FLAG`, niepodłączony pin bez `NC`, literówka w nazwie etykiety `CAN_RX` vs `CAN_RXD` — klasyczny błąd początkujących!) i wspólnie je naprawiamy aż do **0 Błędów / 0 Ostrzeżeń**.
 
 #### Najczęstsze błędy i pułapki w Module 4:
@@ -502,9 +517,10 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
 - **Cel:** Poprawne wczytanie schematu do PCB, skonfigurowanie 4-warstwowego stosu i reguł pod możliwości produkcyjne JLCPCB oraz wyrysowanie kształtu płytki.
 
 #### Instrukcja krok po kroku w KiCad 10.0:
-1. **Uaktualnij PCB na podstawie schematu (`F8`):**
+1. **Uaktualnij PCB na podstawie schematu (`F8`) i Ustawienia strony PCB:**
    - `Narzędzia → Uaktualnij PCB na podstawie schematu...` (*Update PCB from Schematic*).
    - Zaznaczamy opcje *Ponownie powiąż footprinty...*, *Usuń brakujące...* → klikamy **Uaktualnij PCB** → sprawdzamy brak błędów (czerwonych wpisów) → kładziemy grupę elementów na obszarze roboczym.
+   - **Wypełnienie tabelki rysunkowej PCB (`Plik → Ustawienia strony...`):** pamiętamy, że w KiCadzie tabelka strony PCB jest **osobna** od schematu! Wpisujemy te same dane projektowe: **Firma/Zespół:** `WUT Racing`, **Tytuł:** `FS CAN Sensor Node`, **Rewizja:** `v1.0`, **Data wydania:** `<<<`, **Komentarz 1:** `Autor: Imię i Nazwisko` — porządek na wydrukach dokumentacyjnych i rysunkach złożeniowych!
 2. **Konfiguracja 4 warstw (zamiast domyślnych 2):**
    - Wchodzimy w `Plik → Ustawienia płytki...` (*Board Setup...*) → **Stos warstw fizycznych → Konfiguracja płytki** (*Physical Stackup*).
    - Zmieniamy *Warstwy miedzi* (*Copper layers*) z `2` na **`4`**.
@@ -526,8 +542,13 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
      - Minimalny otwór przelotki (*Minimum via hole*): **0,30 mm** (darmowy standard JLCPCB bez dopłat za małe wiertła!)
      - Minimalny pierścień lutowniczy (*Minimum annular width*): **0,13 mm**
      - Odległość miedzi od krawędzi płytki (*Copper to edge clearance*): **0,30–0,50 mm** (bardzo ważne — frez w fabryce nie może przeciąć wylewki!).
-4. **Definiowanie Klas Sieci (*Net Classes*):**
-   - W `Ustawienia płytki → Reguły projektowe → Klasy sieci`:
+   - **Ustalanie, które reguły projektowe są dla nas ważne (`Ważność naruszeń` / *Violation Severity*):**
+     - Wchodzimy w `Ustawienia płytki → Reguły projektowe → Ważność naruszeń` (*Violation Severity*) — omawiamy, że dla każdej reguły możemy ustawić poziom **Błąd (*Error*)**, **Ostrzeżenie (*Warning*)** lub **Ignoruj (*Ignore*)**:
+       - **ZAWSZE jako Błąd (*Error* — zero kompromisów!):** zwarcia (*Shorting items*), naruszenia prześwitów (*Clearance*), za wąskie ścieżki/pierścienie lutownicze, niepodłączone sieci (*Unconnected items*), naruszenia stref wykluczeń (*Rule area*), miedź za blisko `Edge.Cuts`, otwory nakładające się na siebie.
+       - **Można świadomie zostawić jako Ostrzeżenie (*Warning*):** np. nakładanie się obrysu montażowego (`Courtyard overlap` — np. przy specjalnym złączu) albo sitodruk przycięty przez maskę lutowniczą (*Silkscreen clipped by solder mask* — poprawiamy ręcznie, a nie wyłączamy!).
+       - **Złota zasada:** NIGDY nie ustawiamy krytycznych reguł elektrycznych na *Ignoruj* tylko po to, żeby „zniknęły czerwone błędy” — pojedyncze świadome wyjątki oznaczamy jako *Wykluczenie* z komentarzem!
+4. **Uzupełnienie Klas Sieci (*Net Classes*) — przeniesionych ze schematu:**
+   - W `Ustawienia płytki → Reguły projektowe → Klasy sieci` widzimy już klasy (`Default`, `Power`, `CAN_DIFF`) i przypisania utworzone wcześniej na schemacie! Uzupełniamy ich parametry fizyczne PCB:
      - **`Default` (sygnały cyfrowe/analogowe):** szerokość ścieżki **0,20 mm**, prześwit **0,20 mm**, przelotka **0,60 mm / otwór 0,30 mm**.
      - **`Power` (`+12V_RAW`, `+12V`, `+3V3_LDO`, `+3V3`, `+3V3A`, `GND`):** szerokość ścieżki **0,50 mm**, prześwit **0,25 mm**, przelotka **0,60 mm / otwór 0,30 mm** (lub 0,8/0,4 mm dla głównych przejść zasilania).
        - *Sprawdzenie z kalkulatorem KiCad (IPC-2152):* otwieramy `Narzędzia → Kalkulator → Szerokość ścieżki` — pokazujemy, że ścieżka 0,5 mm (1 oz) bez problemu przenosi > 1 A przy przyroście temperatury < 10°C (nasza płytka pobiera ~0,1 A, więc mamy 10-krotny zapas bezpieczeństwa!).
@@ -552,7 +573,7 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
 
 #### Instrukcja krok po kroku (kolejność układania):
 1. **Krok 1 — Elementy mechaniczne i interfejsy (pozycja narzucona):**
-   - **4 otwory montażowe `H1–H4` (M3):** w 4 narożnikach płytki, np. 4 mm od obu krawędzi (pilnujemy prześwitu pod łeb śruby / podkładkę nylonową — nie stawiamy tam żadnych elementów 0402, bo przy dokręcaniu śrubokręt je urwie!).
+   - **4 otwory montażowe `H1–H4` (M3) + Strefy wykluczeń (*Rule Areas / Keepout*):** w 4 narożnikach płytki, np. 4 mm od obu krawędzi. Dodajemy wokół każdego otworu okrągłą/wielokątną **strefę wykluczeń (`Ctrl+Shift+K`, *Dodaj strefę reguł / wykluczeń*)** pod łeb śruby / podkładkę (Ø ok. 6–6,5 mm) z zakazem ścieżek, przelotek i wylewek (na warstwach zewnętrznych `F.Cu`/`B.Cu`) — dzięki temu dokręcana śruba nie przetrze soldermaski i nie zrobi zwarcia! *(Omawiamy też użycie stref wykluczeń pod złączami z metalową obudową, pod antenami oraz do zachowania bezpiecznych odstępów przy wysokim napięciu HV w bolidzie elektrycznym!).*
    - **Złącze główne `J1` (`CONN04_2157601044_MOL` — Molex Micro-Fit+ 1×4 kątowe):** przy lewej krawędzi płytki, skierowane **wylotem na zewnątrz krawędzi `Edge.Cuts`** (pilnujemy mechanicznego położenia względem krawędzi i miejsca na zatrzask wtyczki — sprawdzamy w widoku 3D `Alt+3`!).
    - **Złącze analogowe `J3` (2× ADC):** na prawej (lub dolnej) krawędzi płytki — z dala od sekcji zasilania 12 V.
    - **Złącze SWD `J2`:** w wygodnym miejscu blisko STM32, z dostępem do wpięcia wtyczki.
@@ -573,7 +594,8 @@ Złącze `J3` (Goldpin 1×4: `SENS_IN1`, `GND`, `SENS_IN2`, `GND`) + TestPointy 
      - `10 nF` + `1 µF` tuż przy Pin 15 (`VDDA/VREF+`) i Pin 14 (`VSSA`).
      - `100 nF` tuż przy Pin 4 (`NRST`) STM32.
      - `100 nF` tuż przy Pin 3 (`VDD`) `MAX33040E`.
-   - Rezystory (np. `BOOT0` 10 kΩ, `R_LED`, dzielniki ADC) układamy blisko pinów, z którymi współpracują, dbając o spójną orientację (np. poziomo/pionowo w równych rzędach — estetyka i łatwość montażu).
+   - Rezystory (np. `BOOT0` 10 kΩ, `R_LED`, dzielniki ADC) układamy blisko pinów, z którymi współpracują, dbając o **jednolitą orientację elementów SMD**:
+     - Elementy spolaryzowane (diody `D1–D5`, LED-y, kondensatory spolaryzowane) obracamy konsekwentnie w **jednym kierunku** (np. wszystkie katody w prawo lub w dół), a układy scalone staramy się orientować ze spójnym położeniem **Pinu 1** (np. lewy górny róg). Drastycznie zmniejsza to ryzyko odwrotnego wlutowania elementu i przyspiesza inspekcję wzrokową po montażu!
    - **TestPointy (`TP1–TP10`):** rozmieszczamy w dostępnych miejscach z dala od wysokich złączy (tak, żeby dało się przyłożyć sondę oscyloskopu bez robienia zwarcia!).
 4. **Krok 4 — Pierwszy podgląd 3D (`Alt+3`):**
    - Otwieramy Przeglądarkę 3D i sprawdzamy na żywo: czy złącza nie kolidują z elementami, czy przełącznik da się wygodnie przesunąć palcem/śrubokrętem, czy otwory M3 mają czyste pole wokół siebie.
@@ -641,6 +663,16 @@ Omawiamy przed kliknięciem pierwszej ścieżki (`X`):
      - w pobliżu każdej przelotki sygnałowej zmieniającej warstwę (zapewnia drogę powrotną prądu między `F.Cu` a `B.Cu`!),
      - w każdej odciętej kieszeni, żeby wylewka ją ładnie zalała i nie powstawały „martwe” lub pływające obszary miedzi.
    - Ponownie wciskamy `B` i sprawdzamy, czy zniknęły puste „kieszenie”.
+7. **Łezki (*Teardrops*) na padach i przelotkach — kiedy warto, a kiedy NIE (`Edycja → Edytuj łezki...`):**
+   - Łezki to łagodne, kroplowe poszerzenie ścieżki w miejscu jej wejścia do padu lub przelotki (w KiCad 10 dodajemy je globalnie przez `Edycja → Edytuj łezki...` / *Edit → Edit Teardrops...* lub we właściwościach wybranych padów/przelotek).
+   - **Plusy (kiedy WARTO stosować):**
+     - **Odporność mechaniczna na wibracje i serwis:** wzmacniają najsłabszy punkt połączenia (szyjkę ścieżki przy padzie) — mniejsze ryzyko pęknięcia miedzi przy wibracjach bolidu Formula Student lub przy wielokrotnym ręcznym lutowaniu/odlutowywaniu!
+     - **Tolerancja wiercenia w fabryce (*drill breakout*):** jeśli wiertło w przelotce/padzie THT przesunie się o ułamek milimetra, łezka chroni przed rozerwaniem połączenia ze ścieżką.
+     - **Najlepsze zastosowanie:** **przelotki (vias)** oraz **pady THT** (złącza `J1`, `J2`, `J3`).
+   - **Minusy (kiedy NIE warto / na co uważać):**
+     - **Gęste pady SMD (0,5 mm UFQFPN32, WSON-6, 0402):** łezki zmniejszają prześwit między sąsiednimi padami, potrafią wywoływać błędy DRC lub sprzyjać powstawaniu mostków cynowych przy lutowaniu.
+     - **Linie o kontrolowanej impedancji (szybkie RF / bardzo szybkie magistrale):** zmiana szerokości ścieżki na wejściu do padu minimalnie zmienia impedancję lokalną (dla CAN na 2 cm nie ma to znaczenia, ale w RF/USB3/Ethernet trzeba uważać).
+   - **Złota zasada praktyczna:** włączamy łezki dla **przelotek (Vias) i padów THT**, a przy gęstych układach SMD (QFN/WSON/0402) wyłączamy je lub weryfikujemy dokładnie pod kątem DRC!
 
 #### Najczęstsze błędy i pułapki w Module 8:
 - Zapomnienie o wciśnięciu `B` po przesunięciu ścieżek (wylewki stają się nieaktualne!).
@@ -674,7 +706,14 @@ Omawiamy przed kliknięciem pierwszej ścieżki (`X`):
      - **Opisy pinów wszystkich złączy** (`+12V`, `GND`, `CANH`, `CANL`, `SWDIO`, `SWCLK`, `NRST`, `ADC1`, `ADC2`) — bez tego w paddocku trzeba za każdym razem otwierać laptopa ze schematem!
      - **Opis pozycji switcha terminacji:** `120R: ON / OFF`.
      - **Opis TestPointów:** `+12V`, `+3V3`, `GND`, `CANH`, `CANL`, itd.
-     - **Metryczka płytki (na `F.Silkscreen` lub `B.Silkscreen`):** nazwa projektu (`FS CAN Sensor Node`), rewizja (`Rev 1.0`), data, inicjały autora, logo zespołu Formula Student (pokazujemy narzędzie *Konwerter obrazów* do dodania logo!).
+     - **Metryczka płytki (na `F.Silkscreen` lub `B.Silkscreen`):** nazwa projektu (`FS CAN Sensor Node`), rewizja (`Rev 1.0`), data, inicjały autora (`WUT Racing`), logo zespołu.
+   - **Jak dodać własny obrazek / logo (np. logo WUT Racing) na płytkę PCB krok po kroku:**
+     1. W oknie głównym KiCad 10 otwieramy narzędzie **Konwerter obrazów** (*Image Converter*).
+     2. Wczytujemy plik graficzny PNG/JPG (najlepiej czarno-białe logo o wysokim kontraście!).
+     3. Ustawiamy docelowy **rozmiar fizyczny w milimetrach** (np. szerokość `12–15 mm` — sprawdzamy, czy zmieści się w wolnym miejscu na płytce!) oraz regulujemy **próg czerni/bieli** (*Black/White threshold*; w razie potrzeby zaznaczamy *Negatyw*).
+     4. Wybieramy format wyjściowy: **Footprint (`.kicad_mod`)** oraz warstwę docelową: **`F.Silkscreen`** lub **`B.Silkscreen`** *(pro-tip: dla efektownego „złotego/cynowego” logo można wyeksportować na `F.Cu` i odsłonić w tym miejscu soldermaskę `F.Mask` — ale wtedy trzeba bardzo pilnować prześwitów od ścieżek i padów!)*.
+     5. Zapisujemy gotowy footprint w lokalnej bibliotece projektu `${KIPRJMOD}/libs/FS_Training.pretty/Logo_WUT_Racing.kicad_mod`.
+     6. W Edytorze PCB wciskamy **`A`** (*Dodaj footprint*), wybieramy `FS_Training:Logo_WUT_Racing`, stawiamy w czystym miejscu płytki i sprawdzamy efekt w podglądzie 3D (`Alt+3`)!
 3. **Ponowne uruchomienie DRC** (po przesunięciu napisów!) → **0 błędów, 0 niepodłączonych sieci**.
 4. **Ostateczny przegląd 3D (`Alt+3`):**
    - Włączamy widok z góry, z dołu, pod kątem (można zmienić kolor soldermaski w ustawieniach podglądu 3D, np. na kolor zespołu!).
@@ -747,14 +786,14 @@ Omawiamy przed kliknięciem pierwszej ścieżki (`X`):
 - [ ] Dodane otwory montażowe i mostki lutownicze (*solder bridges*) ułatwiające uruchomienie.
 - [ ] Nieużywane piny oznaczone flagą `NC`, dodane `PWR_FLAG`.
 - [ ] **ERC = 0 błędów, 0 nieuzasadnionych ostrzeżeń.**
-- [ ] Schemat czytelny, pogrupowany w ramki, z opisanymi wartościami obliczeń i uzupełnioną tabelką strony.
+- [ ] Schemat czytelny, pogrupowany w ramki, spójne nazewnictwo sieci (bez polskich znaków, `~{NRST}`, `CAN_H+`/`CAN_L-`), klasy sieci na schemacie, brak skrzyżowań 4-drożnych „+”, znaczniki zasilania zawsze do góry i `GND` zawsze w dół, uzupełniona tabelka strony (`WUT Racing`, autor, tytuł, rewizja).
 
 ### B. Layout PCB i 3D
-- [ ] Poprawne wymiary płytki, zaokrąglone narożniki, poprawne pozycje i średnice otworów montażowych M3 + strefa wolna pod łby śrub oraz sprawdzone położenie złącza kątowego `J1` (Molex) względem krawędzi płytki.
-- [ ] Ustawiony stos **4 warstw** (`F.Cu`, `In1.Cu = GND`, `In2.Cu = +3V3`, `B.Cu`) i reguły zgodne z JLCPCB.
+- [ ] Uzupełniona tabelka strony PCB (`WUT Racing`, autor, tytuł, rewizja), poprawne wymiary płytki, zaokrąglone narożniki, otwory montażowe M3 ze **strefami wykluczeń (Keepout)** pod łby śrub oraz sprawdzone położenie złącza kątowego `J1` (Molex) względem krawędzi płytki.
+- [ ] Ustawiony stos **4 warstw** (`F.Cu`, `In1.Cu = GND`, `In2.Cu = +3V3`, `B.Cu`), reguły zgodne z JLCPCB i zweryfikowana **ważność naruszeń** (wszystkie krytyczne reguły jako *Błąd*).
 - [ ] Płaszczyzna masy `In1.Cu` ciągła i nierozcięta ścieżkami.
-- [ ] Kondensatory odsprzęgające stoją fizycznie jak najbliżej pinów układów scalonych.
-- [ ] Przelotki termiczne pod padami `EP` (`TLV76733DRVR`, `STM32G431KBU3`).
+- [ ] Kondensatory odsprzęgające stoją fizycznie jak najbliżej pinów układów scalonych, zachowana **jednolita orientacja elementów SMD** (diody, LED, Pin 1).
+- [ ] Przelotki termiczne pod padami `EP` (`TLV76733DRVR`, `STM32G431KBU3`), świadomie dobrane **łezki (*Teardrops*)** na przelotkach i padach THT.
 - [ ] Para różnicowa `CAN_H+`/`CAN_L-` poprowadzona razem, symetrycznie, z krótkimi odgałęzieniami do terminacji 120 Ω.
 - [ ] Szerokości ścieżek zgodne z klasami sieci (sygnały 0,2 mm, zasilanie ≥ 0,5 mm), brak kątów 90°, brak zbędnych przekoszeń.
 - [ ] Wylewki przeliczone (`B`), ustawione połączenia termiczne (0,25 / 0,30 mm), brak pływających wysp miedzi, dodany **via stitching**.
